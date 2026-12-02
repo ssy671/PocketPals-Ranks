@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pocketpals:rank-snapshot:v1",
+  "title": "PocketPals public rank snapshot",
+  "type": "object",
+  "required": [
+    "format",
+    "generated_at",
+    "players"
+  ],
+  "properties": {
+    "format": {
+      "const": "pocketpals-rank-snapshot-v1"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|\\+00:00)$"
+    },
+    "players": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "required": [
+          "player_id",
+          "rating",
+          "wins",
+          "losses",
+          "draws"
+        ],
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "not": {
+              "const": "0000000000000000"
+            }
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 32,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]*$"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "losses": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "draws": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$comment": "Additional runtime checks: <=2 MiB UTF-8; unique player_id; duplicate JSON object keys rejected; UTC timestamp >=2020-01-01 and no more than 24h ahead of client clock. Clients derive tied competition ranks after sorting rating descending, ID ascending.",
+  "additionalProperties": false
+}
